@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Wedding Invitation</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Great+Vibes&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-red: #d32f2f;
+            --gold: #c5a059;
+            --cream: #fffaf0;
+            --text: #2c2c2c;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            font-family: 'Playfair Display', serif;
+            background-color: var(--cream);
+            color: var(--text);
+            overflow-x: hidden;
+        }
+
+        /* --- STAGE 1: CURTAIN REVEAL --- */
+        #curtain-container {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100vh;
+            background: white;
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 1.2s cubic-bezier(0.7, 0, 0.3, 1);
+        }
+
+        .curtain-pattern {
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(90deg, var(--primary-red), var(--primary-red) 10px, white 10px, white 20px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .curtain-text {
+            background: white;
+            padding: 20px 40px;
+            border-radius: 50px;
+            font-weight: bold;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        /* --- STAGE 2: MAIN CONTENT --- */
+        .content-section {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 1s ease;
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 60px 20px;
+            text-align: center;
+        }
+
+        .content-section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .names {
+            font-family: 'Great Vibes', cursive;
+            font-size: 4rem;
+            color: var(--primary-red);
+            margin-bottom: 0;
+        }
+
+        /* --- STAGE 3: SCRATCH REVEAL --- */
+        .scratch-container {
+            position: relative;
+            width: 300px;
+            height: 150px;
+            margin: 40px auto;
+            user-select: none;
+        }
+
+        #scratch-canvas {
+            position: absolute;
+            top: 0; left: 0;
+            cursor: crosshair;
+            touch-action: none;
+            z-index: 2;
+        }
+
+        .secret-date {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: white;
+            border: 1px solid #ddd;
+            z-index: 1;
+        }
+
+        .secret-date h2 { margin: 0; font-size: 1.8rem; }
+
+        /* --- OTHER SECTIONS --- */
+        .location-img { width: 100%; border-radius: 10px; margin-top: 20px; }
+        .btn-rsvp {
+            background: var(--primary-red);
+            color: white;
+            padding: 15px 40px;
+            text-decoration: none;
+            border-radius: 30px;
+            display: inline-block;
+            margin-top: 20px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="curtain-container" onclick="openCurtain()">
+        <div class="curtain-pattern">
+            <div class="curtain-text">TAP TO OPEN</div>
+        </div>
+    </div>
+
+    <main id="main-invite">
+        <section class="content-section" id="intro">
+            <p>WE ARE GETTING MARRIED</p>
+            <h1 class="names">Sam & Sofia</h1>
+            <p>Join us for the celebration of our love.</p>
+        </section>
+
+        <section class="content-section">
+            <h3>Scratch to reveal the date</h3>
+            <div class="scratch-container">
+                <div class="secret-date">
+                    <h2>SEPTEMBER 10</h2>
+                    <p>SAVE THE DATE 2027</p>
+                </div>
+                <canvas id="scratch-canvas" width="300" height="150"></canvas>
+            </div>
+        </section>
+
+        <section class="content-section">
+            <h2>The Venue</h2>
+            <p>Villa Medica di Artimino</p>
+            <p>Tuscany, Italy</p>
+            <img src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=500&q=80" alt="Venue" class="location-img">
+        </section>
+
+        <section class="content-section">
+            <h2>RSVP</h2>
+            <p>Please let us know if you can attend by June 1st.</p>
+            <a href="https://forms.google.com" target="_blank" class="btn-rsvp">YES, I'M COMING!</a>
+        </section>
+    </main>
+
+    <script>
+        // 1. Curtain Logic
+        function openCurtain() {
+            const curtain = document.getElementById('curtain-container');
+            curtain.style.transform = 'translateY(-100%)';
+            setTimeout(() => {
+                document.querySelectorAll('.content-section').forEach(el => el.classList.add('visible'));
+            }, 500);
+        }
+
+        // 2. Scratch Reveal Logic
+        const canvas = document.getElementById('scratch-canvas');
+        const ctx = canvas.getContext('2d');
+        let isDrawing = false;
+
+        // Fill canvas with gold color
+        ctx.fillStyle = '#c5a059';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '20px Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText('SCRATCH HERE', 150, 85);
+
+        function scratch(e) {
+            if (!isDrawing) return;
+            const rect = canvas.getBoundingClientRect();
+            const x = (e.clientX || e.touches[0].clientX) - rect.left;
+            const y = (e.clientY || e.touches[0].clientY) - rect.top;
+
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.beginPath();
+            ctx.arc(x, y, 25, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        canvas.addEventListener('mousedown', () => isDrawing = true);
+        canvas.addEventListener('touchstart', (e) => { isDrawing = true; e.preventDefault(); }, {passive: false});
+        window.addEventListener('mouseup', () => isDrawing = false);
+        window.addEventListener('touchend', () => isDrawing = false);
+        canvas.addEventListener('mousemove', scratch);
+        canvas.addEventListener('touchmove', scratch);
+
+        // 3. Scroll Reveal Animation
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.content-section').forEach(section => observer.observe(section));
+
+    </script>
+</body>
+</html>
